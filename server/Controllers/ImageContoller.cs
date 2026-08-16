@@ -19,14 +19,17 @@ public class ImageController : ControllerBase
     }
 
     [HttpPost("/upload")]
-    public async Task<IActionResult> UploadFile(IFormFile file)
+    public async Task<IActionResult> UploadFile(IFormFile image) // Changed from 'file' to 'image'
     {
-        using (var stream = file.OpenReadStream())
+        if (image == null || image.Length == 0)
+            return BadRequest("No file uploaded.");
+
+        using (var stream = image.OpenReadStream())
         {
             using (var content = new MultipartFormDataContent())
             {
                 var streamContent = new StreamContent(stream);
-                content.Add(streamContent, "image", file.FileName);
+                content.Add(streamContent, "image", image.FileName);
 
                 var client = _httpClientFactory.CreateClient();
                 var res = await client.PostAsync("http://localhost:5000/detect", content);
@@ -39,7 +42,6 @@ public class ImageController : ControllerBase
             }
         }
 
-        //string servicePath = "http://localhost:5000/detect";
         return StatusCode(500, "Error while sending for YOLO");
     }
 }
