@@ -8,10 +8,10 @@ services:
     environment:
       - PYTHON_SERVICE_URL=http://python-service:5000
 
-  python-service:
-    build: ./vision-service
-    container_name: vision-service
-    restart: unless-stopped
+  # python-service:
+  #   build: ./vision-service
+  #   container_name: vision-service
+  #   restart: unless-stopped
 
   client:
     build:
