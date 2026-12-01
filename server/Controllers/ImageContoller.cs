@@ -32,7 +32,8 @@ public class ImageController : ControllerBase
                 content.Add(streamContent, "image", image.FileName);
 
                 var client = _httpClientFactory.CreateClient();
-                var res = await client.PostAsync("http://localhost:5000/detect", content);
+                var pythonUrl = Environment.GetEnvironmentVariable("PYTHON_SERVICE_URL") ?? "http://localhost:5000";
+                var res = await client.PostAsync($"{pythonUrl.TrimEnd('/')}/detect", content);
 
                 if (res.IsSuccessStatusCode)
                 {

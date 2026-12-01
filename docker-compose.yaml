@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./server
+    container_name: backend
+    restart: unless-stopped
+    ports:
+      - "5050:8080"
+    environment:
+      - PYTHON_SERVICE_URL=http://python-service:5000
+
+  python-service:
+    build: ./vision-service
+    container_name: vision-service
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:5050}
+    container_name: client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend

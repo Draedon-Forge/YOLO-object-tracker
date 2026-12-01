@@ -15,21 +15,19 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 builder.Services.AddOpenApi();
-var app = builder.Build();
 
+var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    app.UseHttpsRedirection();
 }
 
 app.UseCors("AllowAll");
+app.UseAuthorization();
 
 app.MapGet("/", () => "Hello!");
-
-app.UseHttpsRedirection();
-app.UseAuthorization();
 app.MapControllers();
+
 app.Run();

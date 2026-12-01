@@ -9,6 +9,10 @@ from detection import detect_obj, model
 app = Flask(__name__)
 CORS(app)
 
+@app.post("/health")
+def health():
+    return jsonify({"status": "healthy"}), 200
+
 @app.post("/detect")
 def detect():
     image_file = request.files.get("image")
