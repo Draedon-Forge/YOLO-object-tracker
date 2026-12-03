@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { detectObjects } from "../api/axios";
 
+//test
+const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5050";
+const wsUrl = apiBase.replace(/^http/, "ws") + "/ws";
+
+
 type Detection = {
     bbox: [number, number, number, number];
     confidence: number;
@@ -13,6 +18,24 @@ export default function CameraPreview() {
     const overlayRef = useRef<HTMLCanvasElement>(null);
 
     const [detections, setDetections] = useState<Detection[]>([]);
+
+    const [lastMessage, setLastMessage] = useState<string | null>(null);
+    const [connected, setConnected] = useState(false);
+
+
+    useEffect(() => {
+        const ws = new WebSocket(wsUrl);
+        console.log("Łączenie z WebSocket:", wsUrl);
+
+        ws.onopen = () => setConnected(true);
+        ws.onclose = () => setConnected(false);
+        ws.onmessage = (message) => {
+            setLastMessage(message.data);
+        }
+
+        return () => ws.close();
+    }, []);
+
 
     useEffect(() => {
         const canvas = overlayRef.current;
@@ -195,42 +218,46 @@ export default function CameraPreview() {
     }, []);
 
     return (
-        <div
-            style={{
-                position: "relative",
-                width: "100%",
-                maxWidth: 1000,
-            }}
-        >
-            <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                style={{
-                    display: "block",
-                    width: "100%",
-                }}
-            />
+        <>
+            <p>Status: {connected ? "Połączony" : "Rozłączony"}</p>
+            <p>Ostatnia wiadomość: {lastMessage}</p>
+        </>
+        // <div
+        //     style={{
+        //         position: "relative",
+        //         width: "100%",
+        //         maxWidth: 1000,
+        //     }}
+        // >
+        //     <video
+        //         ref={videoRef}
+        //         autoPlay
+        //         playsInline
+        //         muted
+        //         style={{
+        //             display: "block",
+        //             width: "100%",
+        //         }}
+        //     />
 
-            <canvas
-                ref={overlayRef}
-                style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    pointerEvents: "none",
-                }}
-            />
+        //     <canvas
+        //         ref={overlayRef}
+        //         style={{
+        //             position: "absolute",
+        //             top: 0,
+        //             left: 0,
+        //             width: "100%",
+        //             height: "100%",
+        //             pointerEvents: "none",
+        //         }}
+        //     />
 
-            <canvas
-                ref={canvasRef}
-                style={{
-                    display: "none",
-                }}
-            />
-        </div>
+        //     <canvas
+        //         ref={canvasRef}
+        //         style={{
+        //             display: "none",
+        //         }}
+        //     />
+        // </div>
     );
 }

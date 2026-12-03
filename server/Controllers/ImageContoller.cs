@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using System.Net.WebSockets;
 
 namespace server.Controllers;
 
@@ -8,14 +10,22 @@ namespace server.Controllers;
 public class ImageController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    public ImageController(IHttpClientFactory httpClientFactory)
+    private readonly WebSocketBroadcaster _broadcaster;
+
+    public ImageController(IHttpClientFactory httpClientFactory, WebSocketBroadcaster broadcaster)
     {
         _httpClientFactory = httpClientFactory;
+        _broadcaster = broadcaster;
     }
     [HttpGet("/test")]
     public async Task<IActionResult> Test()
     {
-        return Ok(new { message = "test" });
+        var payload = new { message = "test tego typu" };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(payload);
+
+        await _broadcaster.BroadcastAsync(bytes, WebSocketMessageType.Text);
+
+        return Ok(new { message = "test tego typu benc" });
     }
 
     [HttpPost("/upload")]
