@@ -42,6 +42,7 @@ public class ImageController : ControllerBase
         }
         else
         {
+            Console.WriteLine($"Actual date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
             Console.WriteLine($"Received image data of length: {imageBytes.Length} bytes.");
             Console.WriteLine($"First 10 bytes: {BitConverter.ToString(imageBytes.Take(10).ToArray())}");
             return Ok(new { message = "Image received successfully.", length = imageBytes.Length, firstBytes = BitConverter.ToString(imageBytes.Take(10).ToArray()) });
